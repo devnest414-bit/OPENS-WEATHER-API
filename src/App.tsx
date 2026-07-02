@@ -21,8 +21,6 @@ const theme = createTheme({
 });
 
 const API_KEY = import.meta.env.VITE_WEATHER_API_KEY;
- 
-
 const WEATHER_URL = import.meta.env.VITE_WEATHER_URL;
 
 const LOCATION = {
@@ -30,8 +28,25 @@ const LOCATION = {
   lon: 44.0092,
 };
 
+interface WeatherData {
+  name: string;
+  weather: {
+    description: string;
+    icon: string;
+  }[];
+  main: {
+    temp: number;
+    temp_min: number;
+    temp_max: number;
+    humidity: number;
+  };
+  wind: {
+    speed: number;
+  };
+}
+
 export default function App() {
-  const [weather, setWeather] = useState(null);
+  const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -40,7 +55,7 @@ export default function App() {
       setLoading(true);
       setError('');
 
-      const { data } = await axios.get(WEATHER_URL, {
+      const { data } = await axios.get<WeatherData>(WEATHER_URL, {
         params: {
           lat: LOCATION.lat,
           lon: LOCATION.lon,
@@ -92,6 +107,10 @@ export default function App() {
     );
   }
 
+  if (!weather) {
+    return null;
+  }
+
   const { name, weather: weatherInfo, main, wind } = weather;
 
   const icon = weatherInfo[0].icon;
@@ -136,7 +155,12 @@ export default function App() {
             >
               <Typography>{today}</Typography>
 
-              <Typography variant="h3" fontWeight="bold">
+              <Typography
+                variant="h3"
+                sx={{
+                  fontWeight: 700,
+                }}
+              >
                 {name}
               </Typography>
             </Box>
