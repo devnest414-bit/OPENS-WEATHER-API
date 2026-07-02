@@ -1,0 +1,210 @@
+import './App.css';
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+
+// MUI
+import { ThemeProvider, createTheme } from '@mui/material/styles';
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Container,
+  Divider,
+  Paper,
+  Typography,
+} from '@mui/material';
+
+const theme = createTheme({
+  typography: {
+    fontFamily: 'IBM',
+  },
+});
+
+const API_KEY = import.meta.env.VITE_WEATHER_API_KEY;
+ 
+
+const WEATHER_URL = import.meta.env.VITE_WEATHER_URL;
+
+const LOCATION = {
+  lat: 36.1911,
+  lon: 44.0092,
+};
+
+export default function App() {
+  const [weather, setWeather] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const getWeather = async () => {
+    try {
+      setLoading(true);
+      setError('');
+
+      const { data } = await axios.get(WEATHER_URL, {
+        params: {
+          lat: LOCATION.lat,
+          lon: LOCATION.lon,
+          appid: API_KEY,
+          units: 'metric',
+        },
+      });
+
+      setWeather(data);
+    } catch (err) {
+      console.error(err);
+      setError('Unable to load weather.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    getWeather();
+  }, []);
+
+  if (loading) {
+    return (
+      <Box
+        sx={{
+          height: '100vh',
+          display: 'grid',
+          placeItems: 'center',
+        }}
+      >
+        <CircularProgress size={70} />
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Box
+        sx={{
+          height: '100vh',
+          display: 'grid',
+          placeItems: 'center',
+        }}
+      >
+        <Typography color="error" variant="h5">
+          {error}
+        </Typography>
+      </Box>
+    );
+  }
+
+  const { name, weather: weatherInfo, main, wind } = weather;
+
+  const icon = weatherInfo[0].icon;
+
+  const today = new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date());
+
+  return (
+    <ThemeProvider theme={theme}>
+      <Box
+        sx={{
+          minHeight: '100vh',
+          background: 'linear-gradient(135deg,#1565C0 0%, #42A5F5 100%)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          p: 2,
+        }}
+      >
+        <Container maxWidth="sm">
+          <Paper
+            elevation={15}
+            sx={{
+              borderRadius: 5,
+              p: 4,
+              background: 'rgba(255,255,255,.15)',
+              backdropFilter: 'blur(18px)',
+              color: '#fff',
+            }}
+          >
+            {/* Header */}
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'flex-end',
+              }}
+            >
+              <Typography>{today}</Typography>
+
+              <Typography variant="h3" fontWeight="bold">
+                {name}
+              </Typography>
+            </Box>
+
+            <Divider
+              sx={{
+                my: 3,
+                bgcolor: 'rgba(255,255,255,.3)',
+              }}
+            />
+
+            {/* Weather */}
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 3,
+              }}
+            >
+              <Box>
+                <Typography
+                  variant="h1"
+                  sx={{
+                    fontWeight: 700,
+                  }}
+                >
+                  {Math.round(main.temp)}°
+                </Typography>
+
+                <Typography variant="h5">
+                  {weatherInfo[0].description}
+                </Typography>
+
+                <Typography sx={{ mt: 2 }}>
+                  Min: {Math.round(main.temp_min)}°
+                </Typography>
+
+                <Typography>Max: {Math.round(main.temp_max)}°</Typography>
+
+                <Typography>Humidity: {main.humidity}%</Typography>
+
+                <Typography>Wind: {wind.speed} m/s</Typography>
+              </Box>
+
+              <img
+                src={`https://openweathermap.org/img/wn/${icon}@4x.png`}
+                alt={weatherInfo[0].description}
+                width={180}
+                height={180}
+              />
+            </Box>
+          </Paper>
+
+          <Box
+            sx={{
+              mt: 3,
+              display: 'flex',
+              justifyContent: 'flex-end',
+            }}
+          >
+            <Button variant="contained" size="large" onClick={getWeather}>
+              Refresh
+            </Button>
+          </Box>
+        </Container>
+      </Box>
+    </ThemeProvider>
+  );
+}
