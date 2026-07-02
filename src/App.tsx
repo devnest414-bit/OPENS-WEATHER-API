@@ -2,6 +2,8 @@ import './App.css';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 
+import { useTranslation } from 'react-i18next';
+
 // MUI
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import {
@@ -46,11 +48,27 @@ interface WeatherData {
 }
 
 export default function App() {
+  const { t, i18n } = useTranslation();
+  const [local, setLocal] = useState('ar');
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    i18n.changeLanguage(local);
+    
+  }, [local]);
+
+  function handleLanguageChange() {
+    if (local === 'en') {
+      setLocal('ar');
+    } else {
+      setLocal('en');
+    }
+  }
+
   const getWeather = async () => {
+
     try {
       setLoading(true);
       setError('');
@@ -136,6 +154,7 @@ export default function App() {
       >
         <Container maxWidth="sm">
           <Paper
+            dir={local === 'ar' ? 'rtl' : 'ltr'}
             elevation={15}
             sx={{
               borderRadius: 5,
@@ -161,7 +180,7 @@ export default function App() {
                   fontWeight: 700,
                 }}
               >
-                {name}
+                {t(name)}
               </Typography>
             </Box>
 
@@ -193,18 +212,18 @@ export default function App() {
                 </Typography>
 
                 <Typography variant="h5">
-                  {weatherInfo[0].description}
+                  {t(weatherInfo[0].description)}
                 </Typography>
 
                 <Typography sx={{ mt: 2 }}>
-                  Min: {Math.round(main.temp_min)}°
+                  {t("min")}: {Math.round(main.temp_min)}°
                 </Typography>
 
-                <Typography>Max: {Math.round(main.temp_max)}°</Typography>
+                <Typography>{t("max")}: {Math.round(main.temp_max)}°</Typography>
 
-                <Typography>Humidity: {main.humidity}%</Typography>
+                <Typography>{t("humidity")}: {main.humidity}%</Typography>
 
-                <Typography>Wind: {wind.speed} m/s</Typography>
+                <Typography>{t("wind")}: {wind.speed} m/s</Typography>
               </Box>
 
               <img
@@ -223,8 +242,8 @@ export default function App() {
               justifyContent: 'flex-end',
             }}
           >
-            <Button variant="contained" size="large" onClick={getWeather}>
-              Refresh
+            <Button variant="contained" size="large" onClick={handleLanguageChange}>
+              {local === 'ar' ? 'English' : 'العربية'}
             </Button>
           </Box>
         </Container>
